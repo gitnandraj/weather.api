@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #4facfe, #00f2fe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .weather-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 320px;
+    }
+    h1 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+    input {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: 70%;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      margin-top: 20px;
+    }
+    .temp {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="weather-card">
+    <h1>🌤️ Weather App</h1>
+    <input type="text" id="city" placeholder="Enter city name">
+    <button onclick="getWeather()">Search</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("city").value;
+      const resultDiv = document.getElementById("result");
+
+      if (!city) {
+        resultDiv.innerHTML = "<p style='color:red;'>Please enter a city name.</p>";
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `http://api.weatherapi.com/v1/current.json?key=dc147311e3964d2e9d832716252809&q=${city}&aqi=yes`
+        );
+
+        if (!response.ok) throw new Error("City not found");
+
+        const data = await response.json();
+
+        resultDiv.innerHTML = `
+          <h2>${data.location.name}, ${data.location.country}</h2>
+          <p class="temp">${data.current.temp_c}°C</p>
+          <p>${data.current.condition.text}</p>
+          <img src="${data.current.condition.icon}" alt="Weather icon">
+          <p>💧 Humidity: ${data.current.humidity}%</p>
+          <p>💨 Wind: ${data.current.wind_kph} kph</p>
+        `;
+      } catch (error) {
+        resultDiv.innerHTML = `<p style='color:red;'>${error.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
